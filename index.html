@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klimmuur Lotte – 3D en BOM</title>
+<meta name="claude:search" content="Interactieve 3D-bouwtekening van een zelfgebouwde klimmuur van 2,40 m breed in overhang, met multiplex paneel, houten spanten, regels en armen naar de muur. Je draait het model rond, past de overhanghoek aan en klikt op een genummerd onderdeel om het in de materiaallijst (BOM) terug te vinden. Bevat ook een zij- en vooraanzicht met maten en een zaaglijst.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14171c,#e9edf2);--mute:light-dark(#5b6470,#9aa4b0);--line:light-dark(#e3e6ea,#262c35);--card:light-dark(#f5f6f8,#161b22);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+a{color:var(--blue)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{border-bottom:6px solid var(--red);padding:22px 0 16px}
+header p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:14px}
+.figs div{font-size:14px;color:var(--mute)}.figs b{display:block;font-size:26px;color:var(--ink);font-weight:800}
+</style>
+<header><div class="wrap">
+<h1>Klimmuur voor Lotte: 2,40 m breed, 10° overhang, hangend 10 cm boven de vloer</h1>
+<p>10° is een zachte overhang voor een kleuter: ze voelt het hellen, maar kan nog goed op haar voeten staan. Wordt het te makkelijk, dan maak je de grepen kleiner of de afstand groter, niet de hoek. Draai het model met je muis of vinger. Klik op een onderdeel of een nummer: het wordt gemarkeerd en de bijhorende BOM-regel verschijnt. De nummers zijn dezelfde als in de Sheet.</p>
+<div class="figs">
+<div><b id="fH">–</b>hoogte bovenkant</div>
+<div><b id="fO">–</b>uitsprong bovenaan</div>
+<div><b id="fA">–</b>lengte arm (4×)</div>
+<div><b id="fT">–</b>totaal gekende prijzen</div>
+</div>
+</div></header>
+
+<style>
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0;border-bottom:1px solid var(--line)}
+#stage{position:relative;height:min(68vh,620px);min-height:420px;background:light-dark(#eef1f4,#11161d);overflow:hidden;touch-action:none}
+#stage canvas{display:block}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.lbl{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--ink);color:var(--bg);font:800 13px/28px Figtree,sans-serif;text-align:center;cursor:pointer;border:2px solid var(--bg);user-select:none}
+.lbl.on{background:var(--red);color:#fff;transform:scale(1.2)}
+.lbl.hide{display:none}
+aside{padding:16px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+label{font-weight:600;font-size:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+#info{background:var(--card);border-radius:10px;padding:14px;font-size:15px}
+#info h3{margin:0 0 6px;font-size:18px}
+#info .p{color:var(--mute);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 14px Figtree,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,.lbl:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:860px){.viewer{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<section class="viewer">
+<div id="stage"><div id="loading">3D-model laden…</div></div>
+<aside>
+<div><label for="ang">Overhanghoek: <span id="angV">10</span>°</label>
+<input id="ang" type="range" min="0" max="20" step="1" value="10"></div>
+<div class="btns"><button id="bAll">Alles tonen</button><button id="bBack">Achterkant</button><button id="bSide">Zijaanzicht</button><button id="bFoot">Detail voet</button></div>
+<div id="info"><h3>Klik op een onderdeel</h3><div class="p">Of kies een regel in de materiaallijst hieronder.</div></div>
+</aside>
+</section>
+
+<style>
+.draw{padding:34px 0;border-bottom:1px solid var(--line)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
+.dgrid figure{margin:0;background:var(--card);border-radius:10px;padding:10px}
+.dgrid figcaption{font-weight:600;font-size:14px;color:var(--mute);margin:0 0 4px 4px}
+.dgrid svg{width:100%;height:auto;display:block}
+svg text{font:12px Figtree,sans-serif;fill:var(--ink)}
+@media(max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="draw"><div class="wrap">
+<h2>Tekening met maten</h2>
+<div class="dgrid">
+<figure><figcaption>Zijaanzicht (muur links)</figcaption><svg id="side" viewBox="0 0 400 330"></svg></figure>
+<figure><figcaption>Vooraanzicht (multiplex doorzichtig): spanten, muurregels en plaatnaad</figcaption><svg id="front" viewBox="0 0 440 330"></svg></figure>
+</div>
+</div></section>
+
+<style>
+.det{padding:34px 0;border-bottom:1px solid var(--line)}
+.dg2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.dg2 figure{margin:0;background:var(--card);border-radius:10px;padding:10px}
+.dg2 svg{width:100%;height:auto;display:block}
+.path{list-style:none;margin:0;padding:0;counter-reset:k}
+.path li{counter-increment:k;padding:10px 0 10px 40px;position:relative;border-bottom:1px solid var(--line)}
+.path li::before{content:counter(k);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;text-align:center;line-height:28px}
+@media(max-width:760px){.dg2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="det"><div class="wrap">
+<h2>Detail: zo steunen de spanten op de onderste regel</h2>
+<div class="dg2">
+<figure id="foot"></figure>
+<ol class="path">
+<li>Lotte duwt en trekt aan de grepen; het <b>multiplex (1)</b> geeft die kracht aan de spanten.</li>
+<li>Het <b>spant (2)</b> werkt als een schuine kolom: het wordt naar beneden gedrukt.</li>
+<li>De voet is horizontaal afgezaagd en staat in een <b>balkdrager (17)</b>: een stalen schoen met een bodemplaat. Het spant steunt op die bodemplaat, het hangt niet aan schroeven.</li>
+<li>De balkdrager is met ankernagels op de voorkant van de <b>onderste muurregel (3)</b> genageld.</li>
+<li>De <b>muurankers (14)</b> brengen het gewicht van de regel naar de muur (afschuiving). Zet er telkens een dicht bij elke balkdrager.</li>
+<li>Bovenaan houden de <b>bovenregel (3)</b> en de <b>armen (4)</b> de kop op afstand van de muur; die nemen geen gewicht, alleen de horizontale kracht.</li>
+</ol>
+</div>
+</div></section>
+
+<style>
+.bom{padding:34px 0;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+tr.on td{background:light-dark(#fff1d6,#3a2c08)}
+tbody tr{cursor:pointer}
+.nr{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center;font:800 12px/26px Figtree,sans-serif}
+.small{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+<section class="bom"><div class="wrap">
+<h2>Verklarende BOM</h2>
+<div class="scroll"><table class="stack" id="tb"><thead><tr><th>Nr</th><th>Onderdeel</th><th>Aantal</th><th>Prijs/st</th><th>Totaal</th><th>Waar in het model / waarvoor</th><th>Leverancier</th></tr></thead><tbody></tbody></table></div>
+<p class="small">Prijzen incl. btw, opgehaald op 12-12-2026. Lege prijs = niet online gevonden, navragen aan de toonbank bij Hanssens of in een bouwmarkt.</p>
+</div></section>
+
+<style>
+.cut{padding:34px 0 48px}
+.cut ul{margin:0;padding-left:20px;max-width:75ch}
+.cut li{margin-bottom:6px}
+.warn{border-left:6px solid var(--amber);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;margin-top:20px;max-width:75ch}
+</style>
+<section class="cut"><div class="wrap">
+<h2>Zaaglijst en montagevolgorde</h2>
+<ul id="cutlist"></ul>
+<div class="warn"><b>Veiligheid:</b> bij overhang val je van de muur weg, dus de valmat moet de hele breedte en minstens 2 m diep bedekken. Muurankers kies je pas als je weet of de muur beton, volle baksteen of snelbouw is. Draai grepen met de hand aan, max. 25 Nm (klein) tot 30 Nm (groot).</div>
+</div></section>
+
+<style>
+#dlg{position:fixed;inset:0;background:rgba(10,14,20,.55);display:none;align-items:center;justify-content:center;padding:12px;z-index:20}
+#dlg.open{display:flex}
+#dlg .card{background:var(--bg);color:var(--ink);border-radius:12px;max-width:860px;width:100%;max-height:94vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#dlg h3{margin:0 0 8px;font-size:20px}
+#dlg .bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+svg.det{width:100%;height:auto;display:block;background:var(--card);border-radius:8px}
+svg.det text{font:13px Figtree,sans-serif;fill:var(--ink)}
+svg .w{fill:#d9b27c;stroke:#8a6436}svg .p{fill:#e8cfa0;stroke:#b98d55}svg .m{fill:#8f959c;stroke:#5b6470}
+.dm line{stroke:var(--ink);stroke-width:1}
+.p{color:var(--mute);font-size:14px}
+button.go{margin:4px 0 8px;background:var(--red);color:#fff;border-color:var(--red)}
+</style>
+<div id="dlg" role="dialog" aria-modal="true" aria-label="Detailtekening"><div class="card"><div class="dbody"></div><div class="bar"><button id="dPrev">‹ Vorige</button><button id="dNext">Volgende ›</button><button id="dClose">Sluiten</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const W=2.4,L=2.5,FOOT=0.10,Z0=0.108;
+const BOM=[
+{nr:1,n:'Multiplex berk WBP B/BB 18 mm, 2500×1250',q:2,u:'plaat',p:159.49,w:'Klimpaneel. Beide platen in de breedte op 1,20 m zagen → 2,40 × 2,50 m.',s:'Hanssens Hout',l:'https://www.hanssenshout.be/nl/platen/multiplex/multiplex-berk/multiplex-berk-wbp-bbb-18-mm'},
+{nr:2,n:'SLS 38×140 C24, 270 cm',q:7,u:'st',p:10.42,w:'Spanten achter het paneel, h.o.h. 40 cm. Naad tussen de platen valt op het middelste spant.',s:'Hanssens Hout',l:'https://www.hanssenshout.be/nl/constructie-hout/sls-cls/sls-geschaafd-38x140-mm-c24'},
+{nr:3,n:'SLS 38×140 C24, 270 cm',q:3,u:'st',p:10.42,w:'Bovenregel (op de kop van de spanten), bovenste en onderste muurregel, elk 2,40 m. De onderste muurregel hangt met de onderkant 10 cm boven de vloer en draagt het gewicht; de spanten staan erop met hoekankers.',s:'Hanssens Hout',l:'https://www.hanssenshout.be/nl/constructie-hout/sls-cls/sls-geschaafd-38x140-mm-c24'},
+{nr:4,n:'SLS 38×140 C24, 240 cm',q:1,u:'st',p:9.27,w:'4 horizontale armen van muurregel naar bovenregel: dragen de overhang naar de muur.',s:'Hanssens Hout',l:'https://www.hanssenshout.be/nl/constructie-hout/sls-cls/sls-geschaafd-38x140-mm-c24'},
+{nr:5,n:'Metolius Mega Pack 50',q:1,u:'set',p:206.96,w:'Gekleurde grepen in het model. Bouten, inslagmoeren en schroeven zitten erbij volgens Metolius; nakijken of het M10 is en geen 3/8".',s:'Bergfreunde',l:'https://www.bergfreunde.be/metolius-mega-pack-50-klimgrepen/'},
+{nr:6,n:'blue pill Jugs',q:1,u:'set',p:127.25,w:'Grote handgrepen (de grote blokken in het model), makkelijk voor een kind.',s:'Bergfreunde',l:'https://www.bergfreunde.be/blue-pill-jugs-klimgrepen/'},
+{nr:7,n:'Ocun Paddy Sundance crashpad',q:2,u:'st',p:159.96,w:'Valzone voor de muur (blauw). Afmetingen staan niet online: nakijken of de mat 2,40 × 2 m bedekt.',s:'Bergfreunde',l:'https://www.bergfreunde.be/ocun-ocun-paddy-sundance-bergfreunde-crashpad/'},
+{nr:8,n:'Inslagmoer M10 (T-nut), verzinkt',q:160,u:'st',p:0.68,w:'Donkere puntjes: raster van ±20 cm, langs de achterkant ingeslagen, nooit achter een spant. Typisch boor ø13 mm.',s:'varuste.net',l:'https://varuste.net/nl/p44965/t-nut-knock-in-m10'},
+{nr:9,n:'Bout M10×50 inbus, cilinderkop',q:40,u:'st',p:0.90,w:'Voor grepen zonder meegeleverde bout.',s:'varuste.net',l:'https://varuste.net/nl/p58221/m10x50'},
+{nr:10,n:'Bout M10×70 inbus, cilinderkop',q:10,u:'st',p:1.27,w:'Voor de dikke jugs.',s:'varuste.net',l:'https://varuste.net/nl/p58222/m10x70'},
+{nr:11,n:'Houtschroef Torx 5×60, verzonken',q:200,u:'st',p:null,w:'Multiplex op de spanten: om de 15 cm aan de plaatranden, om de 25 cm in het veld.',s:'Hanssens / bouwmarkt',l:''},
+{nr:12,n:'Constructieschroef Torx 6×120',q:50,u:'st',p:null,w:'Spanten in boven- en onderregel, armen aan de regels.',s:'Hanssens / bouwmarkt',l:''},
+{nr:13,n:'Hoekanker 90×90×65 met nok + ankernagels',q:16,u:'st',p:null,w:'Kop van elk spant aan de bovenregel (7) en de armen aan beide muurregels/bovenregel (8), +1 reserve.',s:'Hanssens / bouwmarkt',l:''},
+{nr:14,n:'Muuranker (betonschroef ø7,5×100 of keilbout M10)',q:16,u:'st',p:null,w:'Beide muurregels elke ±40 cm (2 × 7) + 2 reserve. De onderste regel draagt het volle gewicht: ankers in afschuiving, type kiezen volgens de muur.',s:'Hanssens / bouwmarkt',l:''},
+{nr:15,n:'Houtboor ø13 mm',q:1,u:'st',p:null,w:'Voor de inslagmoeren. Haaks boren.',s:'bouwmarkt',l:''},
+{nr:16,n:'Inbussleutel 8 mm (T-greep)',q:1,u:'st',p:null,w:'Voor M10 cilinderkop (DIN 912).',s:'bouwmarkt',l:''},
+{nr:17,n:'Balkdrager 40×140 verzinkt + ankernagels 4×40',q:8,u:'st',p:null,w:'Onder de voet van elk spant, genageld op de voorkant van de onderste muurregel. De voet staat ín de schoen: zo steunt het spant echt op de regel (7 + 1 reserve). Toelaatbare last per balkdrager nakijken in de tabel van de fabrikant (≥ 3 kN).',s:'Hanssens / bouwmarkt',l:''}];
+const eur=v=>v==null?'':'€ '+v.toFixed(2).replace('.',',');
+const tot=BOM.reduce((a,b)=>a+(b.p?b.p*b.q:0),0);
+document.getElementById('fT').textContent=eur(tot);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tb=document.querySelector('#tb tbody');
+tb.innerHTML=BOM.map(b=>`<tr data-nr="${b.nr}"><td><span class="nr">${b.nr}</span></td><td>${esc(b.n)}</td><td class="n">${b.q} ${b.u}</td><td class="n">${eur(b.p)}</td><td class="n">${b.p?eur(b.p*b.q):''}</td><td>${esc(b.w)}</td><td>${b.l?`<a href="${esc(b.l)}" target="_blank" rel="noopener">${esc(b.s)}</a>`:esc(b.s)}</td></tr>`).join('')+`<tr><td></td><td><b>Totaal gekende prijzen</b></td><td></td><td></td><td class="n"><b>${eur(tot)}</b></td><td></td><td></td></tr>`;
+
+let ang=10*Math.PI/180;
+const geo=()=>{const c=Math.cos(ang),s=Math.sin(ang);const s0=0.088*s/c,Ls=L+s0;const topY=FOOT+Ls*c,zTop=Z0+Ls*s;return{c,s,s0,Ls,topY,zTop,arm:zTop-0.146}};
+const cm=v=>Math.round(v*100)+' cm';
+
+function drawSide(){
+ const g=geo(),k=100,ox=40,oy=310,X=z=>ox+z*k,Y=y=>oy-y*k;
+ const fx=X(Z0),fy=Y(FOOT),tx=X(g.zTop),ty=Y(g.topY),dx=9*g.c,dy=9*g.s;
+ const px=X(Z0+g.s0*g.s)+dx,py=Y(FOOT+g.s0*g.c)+dy;
+ document.getElementById('side').innerHTML=`
+ <rect x="${ox-14}" y="20" width="14" height="${oy-20}" fill="#9aa4b0"/><line x1="10" y1="${oy}" x2="350" y2="${oy}" stroke="#9aa4b0" stroke-width="3"/>
+ <rect x="${X(0.35)}" y="${Y(0.2)}" width="${2*k}" height="${0.2*k}" fill="#0a5cff" opacity=".35"/>
+ <line x1="${fx}" y1="${fy}" x2="${tx}" y2="${ty}" stroke="#d9b27c" stroke-width="14"/>
+ <line x1="${px}" y1="${py}" x2="${tx+dx}" y2="${ty+dy}" stroke="#a8743a" stroke-width="3"/>
+ <rect x="${ox}" y="${Y(g.topY)}" width="${0.038*k}" height="${0.14*k}" fill="#b98d55"/>
+ <rect x="${ox+0.038*k}" y="${Y(g.topY)}" width="${g.arm*k}" height="${0.14*k}" fill="#c99e66"/>
+ <rect x="${ox}" y="${Y(FOOT+0.14)}" width="${0.038*k}" height="${0.14*k}" fill="#b98d55"/><path d="M${X(0.038)} ${Y(FOOT+0.12)}V${Y(FOOT)}H${X(0.17)}" fill="none" stroke="#5b6470" stroke-width="3"/>
+ <line x1="${px+16}" y1="${oy}" x2="${px+16}" y2="${Y(FOOT)}" stroke="#e6261f" stroke-width="2"/><text x="${px+20}" y="${oy-2}" fill="#e6261f">10 cm vrij</text>
+ <line x1="${fx}" y1="${fy}" x2="${fx}" y2="${ty}" stroke="var(--mute)" stroke-dasharray="4 3"/>
+ <path d="M${fx} ${fy-50} A50 50 0 0 1 ${fx+50*g.s} ${fy-50*g.c}" fill="none" stroke="#e6261f" stroke-width="2"/>
+ <text x="${fx+8}" y="${fy-56}" fill="#e6261f">${Math.round(ang*180/Math.PI)}°</text>
+ <line x1="${fx}" y1="${ty-22}" x2="${tx}" y2="${ty-22}" stroke="var(--ink)"/><text x="${tx+6}" y="${ty-18}">uitsprong ${cm(g.zTop-Z0)}</text>
+ <line x1="${tx+125}" y1="${ty}" x2="${tx+125}" y2="${oy}" stroke="var(--ink)"/><text x="${tx+129}" y="${(ty+oy)/2}">${cm(g.topY+0.02)}</text>
+ <text x="${(px+tx)/2+14}" y="${(py+ty)/2}">multiplex 2,50 m</text>
+ <text x="${X(0.9)}" y="${Y(0.2)-6}" fill="#0a5cff">valmat (7)</text>
+ <text x="${ox+4}" y="${Y(g.topY-0.14)+16}">arm ${cm(g.arm)} (4)</text>`;
+}
+function drawFront(){
+ const g=geo(),k=100,ox=34,oy=300,X=x=>ox+x*k,Y=h=>oy-h*k,sb=FOOT,st=FOOT+g.Ls*g.c,pb=FOOT+g.s0*g.c,pt=pb+L*g.c;
+ let s=`<line x1="10" y1="${oy}" x2="${X(W)+20}" y2="${oy}" stroke="#9aa4b0" stroke-width="3"/>`;
+ s+=`<rect x="${X(0)}" y="${Y(FOOT+0.14)}" width="${W*k}" height="${0.14*k}" fill="#b98d55"/><rect x="${X(0)}" y="${Y(st)}" width="${W*k}" height="${0.14*k}" fill="#b98d55"/>`;
+ for(let i=0;i<7;i++){const x=i*0.4;const cx=Math.min(Math.max(x,0.019),W-0.019);s+=`<rect x="${X(cx-0.019)}" y="${Y(st)}" width="${0.038*k}" height="${(st-sb)*k}" fill="#c99e66"/><text x="${X(cx)-8}" y="${oy+16}">${Math.round(x*100)}</text>`}
+ s+=`<rect x="${X(0)}" y="${Y(pt)}" width="${W*k}" height="${(pt-pb)*k}" fill="#e8cfa0" fill-opacity=".85" stroke="#b98d55"/>`;
+ s+=`<line x1="${X(1.2)}" y1="${Y(pt)}" x2="${X(1.2)}" y2="${Y(pb)}" stroke="#e6261f" stroke-width="2" stroke-dasharray="6 4"/><text x="${X(1.2)+4}" y="${Y(pt)+14}" fill="#e6261f">plaatnaad</text>`;
+ for(let r=0.15;r<L-0.1;r+=0.2)for(let b=0;b<6;b++)for(const o of[0.13,0.27])s+=`<circle cx="${X(b*0.4+o)}" cy="${Y(FOOT+(g.s0+r)*g.c)}" r="1.8" fill="#333"/>`;
+ s+=`<line x1="${X(W)+10}" y1="${oy}" x2="${X(W)+10}" y2="${Y(FOOT)}" stroke="#e6261f" stroke-width="2"/><text x="${X(W)+14}" y="${oy-2}" fill="#e6261f">10 cm vrij</text>`;
+ s+=`<text x="${X(W)+14}" y="${Y(st)+10}">bovenste muurregel</text><text x="${X(W)+14}" y="${Y(FOOT+0.07)}">onderste muurregel</text>`;
+ s+=`<text x="${X(W)+14}" y="${(Y(pt)+Y(pb))/2}">2,40 m breed</text><text x="${X(W)+14}" y="${(Y(pt)+Y(pb))/2+16}">spanten h.o.h. 40</text><text x="${X(W)+14}" y="${(Y(pt)+Y(pb))/2+32}">● inslagmoer M10</text>`;
+ document.getElementById('front').innerHTML=s;
+}
+
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const TB=(x,y,t)=>T(x,y,t,'font-weight="700" font-size="15"');
+const dH=(x1,x2,y,t)=>`<g class="dm"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-5}" x2="${x1}" y2="${y+5}"/><line x1="${x2}" y1="${y-5}" x2="${x2}" y2="${y+5}"/></g>${T((x1+x2)/2,y-6,t,'text-anchor="middle"')}`;
+const dV=(x,y1,y2,t,left)=>`<g class="dm"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-5}" y1="${y1}" x2="${x+5}" y2="${y1}"/><line x1="${x-5}" y1="${y2}" x2="${x+5}" y2="${y2}"/></g>${left?T(x-8,(y1+y2)/2+4,t,'text-anchor="end"'):T(x+8,(y1+y2)/2+4,t)}`;
+const DEFS=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e6261f"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#8a6436" stroke-width="2"/></pattern><pattern id="mw" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#c3c8ce"/><line x1="0" y1="0" x2="0" y2="10" stroke="#8f959c" stroke-width="2"/></pattern></defs>`;
+const SV=(inner,h=430)=>`<svg class="det" viewBox="0 0 600 ${h}">${DEFS}${inner}</svg>`;
+const deg=()=>Math.round(ang*180/Math.PI);
+const ARR=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e6261f" stroke-width="3" marker-end="url(#ar)"/>`;
+function gripSection(title){
+ let s=TB(20,28,title);
+ s+=`<rect x="30" y="50" width="40" height="330" fill="url(#mw)"/>`+T(34,400,'(ruimte achter)','fill="var(--mute)"');
+ // plywood: front = right side, back = left. scale 4px/mm
+ const px=250,pw=72; s+=`<rect class="p" x="${px}" y="50" width="${pw}" height="330"/>`+T(px+4,44,'multiplex 18');
+ // T-nut on back (left of plywood)
+ s+=`<rect class="m" x="${px-6}" y="165" width="6" height="100"/><rect class="m" x="${px}" y="189" width="40" height="52"/>`;
+ s+=T(px-150,160,'inslagmoer M10 (8)')+T(px-150,176,'flens achteraan,')+T(px-150,192,'van achter ingeslagen');
+ // hold on front
+ s+=`<path d="M${px+pw} 120 C ${px+pw+90} 110, ${px+pw+190} 150, ${px+pw+200} 215 C ${px+pw+190} 290, ${px+pw+90} 315, ${px+pw} 310 Z" fill="#e6261f" opacity=".85"/>`;
+ s+=T(px+pw+110,340,'klimgreep (5/6)');
+ // bolt: head at right inside hold counterbore, shank to left into T-nut
+ s+=`<rect x="${px+pw+150}" y="183" width="40" height="64" fill="#333"/><rect x="${px-14}" y="195" width="${pw+164+14}" height="40" fill="#555"/>`;
+ s+=T(px+pw+110,105,'bout M10 cilinderkop (9/10)');
+ s+=dH(px,px+pw,398,'18 mm');
+ s+=`<rect x="0" y="0" width="0" height="0"/>`;
+ s+=T(20,424,'Boorgat ø13 voor de moer (15) · inbus 8 mm (16) · max. 25 Nm klein / 30 Nm groot','font-size="12"');
+ return SV(s,436);
+}
+const D={
+1(){const k=0.13,x=30,y=50,w=1250*k,h=2500*k,X0=262,W2=2400*k;let s=TB(20,24,'Paneel: 2 platen berken multiplex 18 mm');
+ s+=`<rect class="p" x="${x}" y="${y}" width="${w}" height="${h}"/><rect x="${x+1200*k}" y="${y}" width="${50*k}" height="${h}" fill="url(#hatch)"/><line x1="${x+1200*k}" y1="${y-6}" x2="${x+1200*k}" y2="${y+h+6}" stroke="#e6261f" stroke-width="2" stroke-dasharray="6 4"/>`;
+ s+=T(x,y-8,'1 plaat (2×)')+dH(x,x+1200*k,y+h+24,'1200')+T(x+1200*k+8,y+h+24,'50 afval','fill="var(--mute)"')+dV(x+w+12,y,y+h,'2500');
+ s+=`<rect class="p" x="${X0}" y="${y}" width="${W2}" height="${h}"/>`;
+ for(let i=0;i<=6;i++){const xx=X0+i*400*k;s+=`<line x1="${xx}" y1="${y}" x2="${xx}" y2="${y+h}" stroke="#a8743a" stroke-dasharray="3 4"/>`}
+ for(let r=150;r<2450;r+=200)for(let b=0;b<6;b++)for(const o of[130,270])s+=`<circle cx="${X0+(b*400+o)*k}" cy="${y+h-r*k}" r="1.8" fill="#333"/>`;
+ s+=`<line x1="${X0+1200*k}" y1="${y-6}" x2="${X0+1200*k}" y2="${y+h+6}" stroke="#e6261f" stroke-width="2.5"/>`+T(X0+1200*k+5,y+14,'naad op middelste spant','fill="#e6261f"');
+ s+=T(X0,y-8,'geplaatst: 2400 × 2500 (stippellijn = spant)')+dH(X0,X0+W2,y+h+24,'2400');
+ return SV(s);},
+2(){const g=geo(),L=Math.round(g.Ls*1000),x0=40,y0=110,Lp=500,H=70,dx=H*Math.tan(ang);let s=TB(20,24,'Spant: SLS 38×140 C24 (7×), lengte '+L+' mm');
+ s+=`<polygon class="w" points="${x0},${y0+H} ${x0+Lp},${y0+H} ${x0+Lp+dx},${y0} ${x0+dx},${y0}"/>`;
+ s+=`<line x1="${x0}" y1="${y0+H}" x2="${x0}" y2="${y0-20}" stroke="var(--mute)" stroke-dasharray="4 3"/>`+T(x0-2,y0-26,deg()+'°','fill="#e6261f" font-weight="700"');
+ s+=`<line x1="${x0+Lp}" y1="${y0+H}" x2="${x0+Lp}" y2="${y0-20}" stroke="var(--mute)" stroke-dasharray="4 3"/>`+T(x0+Lp-4,y0-26,deg()+'°','fill="#e6261f" font-weight="700"');
+ s+=T(x0+Lp/2-60,y0-8,'voorzijde: hier komt het multiplex')+dH(x0,x0+Lp,y0+H+26,L+' mm (lange zijde)');
+ s+=T(x0,y0+H+52,'voet → in balkdrager (17)')+T(x0+Lp-190,y0+H+52,'kop → tegen bovenregel (3)');
+ s+=`<rect class="w" x="80" y="260" width="38" height="140"/>`+dH(80,118,252,'38')+dV(128,260,400,'140')+T(170,300,'doorsnede 1:1 (in mm)')+T(170,320,'Beide uiteinden evenwijdig zagen onder '+deg()+'°')+T(170,338,'t.o.v. haaks: zo staat de voet horizontaal')+T(170,356,'in de balkdrager. Uit lengtes van 270 cm.')+T(170,382,'h.o.h. 40 cm: 0 / 40 / 80 / 120 / 160 / 200 / 240');
+ return SV(s,430);},
+3(){const k=500/2400,x0=50;let s=TB(20,24,'Regels: 3 × SLS 38×140 C24, elk 2400 mm');const xs=v=>x0+v*k;const anc=[80,480,880,1280,1680,2080,2320];
+ const bar=(y,t)=>`<rect class="w" x="${x0}" y="${y}" width="500" height="22"/>`+T(x0,y-20,t,'font-weight="700"');
+ s+=bar(70,'Bovenregel – achter de kop van de spanten');for(let i=0;i<=6;i++)s+=`<rect x="${xs(Math.min(Math.max(i*400,19),2381))-4}" y="92" width="8" height="14" fill="#a8743a"/>`;for(const v of[200,900,1500,2200])s+=`<rect x="${xs(v)-4}" y="56" width="8" height="14" fill="#c99e66" stroke="#8a6436"/>`;s+=T(x0+505,88,'▲ arm  ▼ spant','font-size="11"');
+ s+=bar(180,'Bovenste muurregel – op de muur, armen eraan');for(const v of anc)s+=`<circle cx="${xs(v)}" cy="191" r="5" fill="#333"/>`;for(const v of[200,900,1500,2200])s+=`<rect x="${xs(v)-4}" y="202" width="8" height="14" fill="#c99e66" stroke="#8a6436"/>`;
+ s+=bar(290,'Onderste muurregel – onderkant 100 mm boven vloer, draagt alles');for(const v of anc)s+=`<circle cx="${xs(v)}" cy="301" r="5" fill="#333"/>`;for(let i=0;i<=6;i++)s+=`<path d="M${xs(Math.min(Math.max(i*400,21),2379))-6} 312v14h12v-14" fill="none" stroke="#5b6470" stroke-width="3"/>`;
+ s+=`<line x1="${x0-20}" y1="345" x2="${x0+520}" y2="345" stroke="#9aa4b0" stroke-width="3"/>`+dV(x0-10,312,345,'100',true);
+ for(let i=0;i<=6;i++)s+=T(xs(i*400),370,i*400,'text-anchor="middle" font-size="11"');
+ s+=T(x0,398,'● muuranker (14) op 80/480/880/1280/1680/2080/2320 mm, telkens net naast een balkdrager')+T(x0,416,'⊔ balkdrager (17) op 0/400/…/2400 mm (as van het spant)');
+ return SV(s,430);},
+4(){const g=geo(),k=0.7,arm=Math.round(g.arm*1000),ox=60,y=150,lw=38*k,lh=140*k,aw=arm*k;let s=TB(20,24,'Arm: SLS 38×140 (4×), lengte '+arm+' mm');
+ s+=`<rect x="${ox-30}" y="50" width="30" height="330" fill="url(#mw)"/>`+T(ox-30,44,'muur');
+ s+=`<rect class="w" x="${ox}" y="${y}" width="${lw}" height="${lh}"/>`+T(ox+4,y-34,'bovenste muurregel (3)');
+ s+=`<rect class="w" x="${ox+lw}" y="${y}" width="${aw}" height="${lh}"/>`+T(ox+lw+aw/2-24,y+lh/2+5,'arm (4)','font-weight="700"');
+ s+=`<rect class="w" x="${ox+lw+aw}" y="${y}" width="${lw}" height="${lh}"/>`+T(ox+lw+aw-60,y-52,'bovenregel (3)');
+ const sx=ox+lw*2+aw,dxp=200*Math.tan(ang);s+=`<polygon class="w" points="${sx-dxp*0.6},${y+lh+120} ${sx+lh-dxp*0.6},${y+lh+120} ${sx+lh+dxp*0.4},${y-80} ${sx+dxp*0.4},${y-80}" opacity=".6"/>`+T(sx+dxp*0.4,y-86,'kop spant (2)');
+ s+=`<line x1="${ox-28}" y1="${y+lh/2}" x2="${ox+lw+4}" y2="${y+lh/2}" stroke="#333" stroke-width="5"/>`+T(ox+2,y+lh+48,'muuranker (14)');
+ for(const xx of[ox+lw,ox+lw+aw])s+=`<path d="M${xx-16} ${y+lh+2}h16v16" fill="none" stroke="#5b6470" stroke-width="3"/><path d="M${xx-16} ${y-2}h16v-16" fill="none" stroke="#5b6470" stroke-width="3"/>`;
+ s+=dH(ox+lw,ox+lw+aw,y+lh+24,arm+' mm');
+ s+=T(20,404,'Aan elk uiteinde 2 hoekankers (13, grijs) + 2 schroeven 6×120 (12).')+T(20,422,'De arm neemt alleen trek/druk, geen gewicht. Posities 200 / 900 / 1500 / 2200 mm.');
+ return SV(s,436);},
+5(){return gripSection('Greep op het paneel: doorsnede (schaal 4:1)')},
+6(){return gripSection('Jug op het paneel: doorsnede (bout M10×70)')},
+7(){const g=geo(),k=0.14,x0=90,wy=60;let s=TB(20,24,'Valzone: bovenaanzicht');
+ s+=`<rect x="${x0-20}" y="${wy-14}" width="${2400*k+40}" height="14" fill="url(#mw)"/>`+T(x0+2400*k+28,wy-2,'muur');
+ const zt=wy+g.zTop*1000*k;s+=`<rect class="p" x="${x0}" y="${wy}" width="${2400*k}" height="${zt-wy}" opacity=".7"/>`+T(x0+2400*k+30,zt+4,'bovenkant wand');
+ const my=wy+300*k;s+=`<rect x="${x0}" y="${my}" width="${2400*k}" height="${2000*k}" fill="#0a5cff" opacity=".3" stroke="#0a5cff"/>`+T(x0+10,my+2000*k/2,'valmat (7): 2400 × ≥ 2000, ≥ 20 cm dik aanbevolen','font-weight="700"');
+ s+=dH(x0,x0+2400*k,my+2000*k+24,'2400')+dV(x0-12,my,my+2000*k,'≥ 2000',true)+dV(x0+2400*k+12,wy,zt,Math.round(g.zTop*1000)+'');
+ s+=T(20,440,'Bij overhang val je van de muur weg: de mat moet tot aan de muur en minstens 2 m diep liggen.');
+ return SV(s,450);},
+8(){const k=0.75,x0=60,y0=380;let s=TB(20,24,'Inslagmoeren: raster per vak tussen 2 spanten');
+ for(const v of[0,400])s+=`<rect class="w" x="${x0+v*k-19*k}" y="60" width="${38*k}" height="320"/>`;
+ s+=`<rect x="${x0}" y="60" width="${400*k}" height="320" fill="#e8cfa0" opacity=".5"/>`;
+ for(let r=0;r<2;r++)for(const o of[130,270])s+=`<circle cx="${x0+o*k}" cy="${y0-60-r*200*k}" r="7" fill="#333"/>`;
+ s+=dH(x0,x0+130*k,y0+18,'130')+dH(x0+130*k,x0+270*k,y0+18,'140')+dH(x0+270*k,x0+400*k,y0+18,'130')+dV(x0+400*k+20,y0-60-200*k,y0-60,'200',true);
+ s+=T(x0,52,'spant')+T(x0+400*k-20,52,'spant');
+ const cx=470;s+=`<rect class="m" x="${cx-50}" y="90" width="100" height="8"/><rect class="m" x="${cx-26}" y="98" width="52" height="50"/><rect x="${cx-20}" y="98" width="40" height="50" fill="#555"/>`;
+ s+=T(cx-70,80,'inslagmoer M10')+dH(cx-26,cx+26,170,'ø13 boren')+T(cx-50,200,'van achter boren,')+T(cx-50,216,'moer inslaan (hamer),')+T(cx-50,232,'vóór de plaat op de')+T(cx-50,248,'spanten gaat.')+T(cx-50,276,'± 25 per m² → 160 st.');
+ return SV(s,430);},
+11(){const k=0.12,x0=50,y0=50,W=1200*k,H=2500*k;let s=TB(20,24,'Schroefpatroon multiplex op spanten (per plaat)');
+ s+=`<rect class="p" x="${x0}" y="${y0}" width="${W}" height="${H}"/>`;
+ const cols=[20,400,800,1180];cols.forEach((c,i)=>{s+=`<line x1="${x0+c*k}" y1="${y0}" x2="${x0+c*k}" y2="${y0+H}" stroke="#a8743a" stroke-dasharray="3 4"/>`;const st=(i==0||i==3)?150:250;for(let v=20;v<=2480;v+=st)s+=`<circle cx="${x0+c*k}" cy="${y0+v*k}" r="2.5" fill="#e6261f"/>`});
+ s+=dV(x0+W+14,y0+20*k,y0+170*k,'150 rand')+dV(x0+W+14,y0+H-270*k,y0+H-20*k,'250 veld');
+ const zx=330,zy=90;s+=T(zx,zy-14,'doorsnede (schaal 3:1)','font-weight="700"')+`<rect class="p" x="${zx}" y="${zy}" width="54" height="200"/><rect class="w" x="${zx+54}" y="${zy+43}" width="150" height="114"/>`;
+ s+=`<path d="M${zx-8} ${zy+100}h${8+180}" stroke="#333" stroke-width="10"/><path d="M${zx} ${zy+86}l-10 14l10 14z" fill="#333"/>`;
+ s+=dH(zx,zx+54,zy+220,'18')+dH(zx,zx+180,zy+250,'schroef 5×60')+T(zx+60,zy+36,'spant 38 breed');
+ s+=T(20,410,'Torx 5×60 verzonken (11), 20 mm van de plaatrand, voorboren ø3. Rood = schroef.');
+ return SV(s,430);},
+12(){const k=1.1,x0=250,y0=110,bw=38*k,bh=140*k,t=Math.tan(ang),sw=140*k,Lv=270;let s=TB(20,24,'Kop van het spant aan de bovenregel (zijaanzicht)');
+ const bx=x0-bh*t;s+=`<rect class="w" x="${bx}" y="${y0}" width="${bw}" height="${bh}"/>`+T(bx-10,y0-10,'bovenregel (3)','text-anchor="end"');
+ s+=`<rect class="w" x="${bx-170}" y="${y0+15}" width="170" height="${bh-30}" opacity=".6"/>`+T(bx-160,y0+bh/2+5,'arm (4)');
+ const sx=bx+bw;s+=`<polygon class="w" points="${sx},${y0} ${sx+sw},${y0} ${sx+sw-Lv*t},${y0+Lv} ${sx-Lv*t},${y0+Lv}"/>`+T(sx+sw/2-50,y0+Lv-20,'spant (2)','font-weight="700"');
+ s+=`<polygon class="p" points="${sx+sw},${y0} ${sx+sw+20},${y0} ${sx+sw+20-Lv*t},${y0+Lv} ${sx+sw-Lv*t},${y0+Lv}"/>`+T(sx+sw+28,y0+20,'multiplex (1)');
+ for(const yy of[y0+45,y0+110])s+=`<line x1="${sx+sw-8}" y1="${yy}" x2="${bx+6}" y2="${yy}" stroke="#333" stroke-width="5"/>`;
+ s+=T(sx+sw+28,y0+60,'2× schroef 6×120 (12)')+T(sx+sw+28,y0+76,'door spant in bovenregel');
+ s+=`<path d="M${sx} ${y0+bh+4}h30M${sx} ${y0+bh+4}v-30" stroke="#5b6470" stroke-width="5" fill="none"/>`+T(sx+sw+28,y0+bh,'hoekanker (13)');
+ s+=T(20,410,'Kop horizontaal gezaagd, gelijk met de bovenkant van de bovenregel.')+T(20,428,'De arm (4) loopt van de muurregel tot tegen de bovenregel.');
+ return SV(s,436);},
+14(){let s=TB(20,24,'Muuranker door de muurregel (doorsnede)');const x0=200;
+ s+=`<rect x="40" y="50" width="${x0-40}" height="330" fill="url(#mw)"/>`+T(50,400,'muur (beton / volle baksteen / snelbouw?)');
+ s+=`<rect class="w" x="${x0}" y="120" width="57" height="210"/>`+T(x0+70,112,'muurregel 38×140 (3)');
+ s+=`<rect x="${x0-110}" y="217" width="${110+57}" height="16" fill="#555"/><rect x="${x0+57}" y="207" width="12" height="36" fill="#333"/>`+T(x0+90,275,'betonschroef ø7,5 of keilbout M10 (14)');
+ s+=dH(x0-110,x0,268,'inboordiepte: volgens fabrikant')+dV(x0+66,120,330,'140');
+ s+=T(20,418,'Onderste regel: ankers op afschuiving, net naast elke balkdrager.')+T(20,434,'Type eerst kiezen volgens de muur!');
+ return SV(s,446);},
+17(){const k=800,ox=200,oy=380,X=z=>ox+z*k,Y=h=>oy-h*k,c=Math.cos(ang),sn=Math.sin(ang),Lh=0.26,A=[0.04,FOOT],B=[0.178,FOOT],P=(p,t)=>`${X(p[0]+sn*t)},${Y(p[1]+c*t)}`;
+ let s=TB(20,24,'Voet van het spant in de balkdrager (doorsnede)');
+ s+=`<rect x="${ox-40}" y="40" width="40" height="${oy-40}" fill="url(#mw)"/>`+T(ox-38,56,'muur');
+ s+=`<line x1="20" y1="${oy}" x2="590" y2="${oy}" stroke="#9aa4b0" stroke-width="4"/>`+T(330,oy+20,'vloer: niets steunt hierop');
+ s+=`<rect class="w" x="${X(0)}" y="${Y(FOOT+0.14)}" width="${0.038*k}" height="${0.14*k}"/>`;
+ s+=`<rect x="${X(-0.05)}" y="${Y(FOOT+0.07)-4}" width="${0.095*k}" height="8" fill="#333"/>`;
+ s+=`<rect x="${X(0.038)}" y="${Y(FOOT+0.12)}" width="${0.14*k}" height="${0.12*k}" fill="#8f959c" opacity=".28"/>`;
+ s+=`<polygon class="w" points="${P(A,0)} ${P(B,0)} ${P(B,Lh)} ${P(A,Lh)}"/><polygon class="p" points="${P(B,0)} ${P([0.196,FOOT],0)} ${P([0.196,FOOT],Lh)} ${P(B,Lh)}"/>`;
+ s+=`<path d="M${X(0.038)} ${Y(FOOT+0.12)}V${Y(FOOT)}H${X(0.18)}" fill="none" stroke="#5b6470" stroke-width="5"/>`;
+ s+=ARR(X(0.14),Y(FOOT+0.24),X(0.115),Y(FOOT+0.04));
+ s+=T(ox-50,Y(FOOT+0.16),'onderste','text-anchor="end"')+T(ox-50,Y(FOOT+0.16)+16,'muurregel (3)','text-anchor="end"')+T(ox-50,Y(FOOT+0.07)+4,'muuranker (14)','text-anchor="end"');
+ s+=T(X(0.27),Y(FOOT+0.22),'spant 38×140 (2): druk ↓')+T(X(0.27),Y(FOOT+0.16),'multiplex 18 (1)')+T(X(0.27),Y(FOOT+0.06),'balkdrager 40×140 (17):')+T(X(0.27),Y(FOOT+0.06)+16,'voet staat op de bodemplaat');
+ s+=dV(X(0.25),oy,Y(FOOT),'100 vrij')+dH(X(0.038),X(0.178),Y(FOOT)+20,'140');
+ return SV(s,410);}
+};
+D[9]=D[10]=D[16]=D[5];D[15]=D[8];D[13]=D[12];
+const dlg=document.getElementById('dlg');
+function openDet(nr){const b=BOM.find(x=>x.nr===nr);if(!b)return;const f=D[nr];
+ dlg.querySelector('.dbody').innerHTML=`<h3><span class="nr">${b.nr}</span> ${esc(b.n)}</h3>${f?f():''}<p>${esc(b.w)}</p><p class="p">${b.q} ${b.u}${b.p?' · '+eur(b.p)+'/st · '+eur(b.p*b.q):' · prijs navragen'} · ${b.l?`<a href="${esc(b.l)}" target="_blank" rel="noopener">${esc(b.s)}</a>`:esc(b.s)}</p>`;
+ dlg.dataset.nr=nr;dlg.classList.add('open');dlg.querySelector('#dClose').focus()}
+function closeDet(){dlg.classList.remove('open')}
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeDet()});
+document.getElementById('dClose').onclick=closeDet;
+const step=d=>{const i=BOM.findIndex(x=>x.nr===+dlg.dataset.nr);const b=BOM[(i+d+BOM.length)%BOM.length];select(b.nr,true);openDet(b.nr)};
+document.getElementById('dPrev').onclick=()=>step(-1);document.getElementById('dNext').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(!dlg.classList.contains('open'))return;if(e.key==='Escape')closeDet();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+function figs(){const g=geo();document.getElementById('fH').textContent=cm(g.topY+0.02);document.getElementById('fO').textContent=cm(g.zTop-Z0);document.getElementById('fA').textContent=cm(g.arm);document.getElementById('angV').textContent=Math.round(ang*180/Math.PI)}
+function cuts(){const g=geo(),d=Math.round(ang*180/Math.PI);document.getElementById('cutlist').innerHTML=[
+ `<b>1</b> Multiplex: 2 platen 2500 × 1250 → elk op 1200 mm breed (laten zagen bij Hanssens).`,
+ `<b>2</b> Spanten: 7 × ${Math.round(g.Ls*1000)} mm, voet en kop onder ${d}° afzagen. De voet horizontaal afzagen zodat hij vlak in de balkdrager (17) staat.`,
+ `<b>3</b> Regels: 3 × 2400 mm (bovenregel, bovenste en onderste muurregel).`,
+ `<b>4</b> Armen: 4 × ${Math.round(g.arm*1000)} mm (controleer ter plaatse).`,
+ `Volgorde: onderste muurregel (onderkant 10 cm boven de vloer) en bovenste muurregel waterpas verankeren (14) → balkdragers (17) op de onderste muurregel nagelen, uitgelijnd op 0/40/80/…/240 cm → inslagmoeren (8) in de platen slaan vóór montage → spanten in de balkdragers zetten en vastnagelen, kop met hoekankers (13) aan de bovenregel → bovenregel en armen (12) → platen op de spanten schroeven (11) → grepen monteren (5, 6, 9, 10) → valmat (7).`].map(t=>`<li>${t}</li>`).join('')}
+
+const info=document.getElementById('info');
+let sel=0,meshes=[],labels={};
+function select(nr,force){
+ sel=force?nr:(sel===nr?0:nr);
+ const b=BOM.find(x=>x.nr===sel);
+ info.innerHTML=b?`<h3><span class="nr">${b.nr}</span> ${esc(b.n)}</h3><button class="go" data-nr="${b.nr}">Detailtekening openen</button><div>${esc(b.w)}</div><div class="p">${b.q} ${b.u}${b.p?' · '+eur(b.p)+'/st · '+eur(b.p*b.q):' · prijs navragen'} · ${esc(b.s)}</div>`:'<h3>Klik op een onderdeel</h3><div class="p">Of kies een regel in de materiaallijst hieronder.</div>';
+ document.querySelectorAll('#tb tbody tr').forEach(r=>r.classList.toggle('on',+r.dataset.nr===sel));
+ Object.values(labels).forEach(l=>l.el.classList.toggle('on',+l.el.dataset.nr===sel));
+ meshes.forEach(m=>{const on=!sel||m.userData.nr===sel;m.material.transparent=!on||m.userData.glass;m.material.opacity=on?(m.userData.glass?0.45:1):0.12;m.material.emissive&&m.material.emissive.setHex(sel&&m.userData.nr===sel?0x552200:0)});
+}
+document.querySelector('#tb tbody').addEventListener('click',e=>{const r=e.target.closest('tr');if(r&&r.dataset.nr&&!e.target.closest('a')){select(+r.dataset.nr,true);openDet(+r.dataset.nr)}});
+info.addEventListener('click',e=>{const b=e.target.closest('.go');if(b)openDet(+b.dataset.nr)});
+
+drawSide();drawFront();document.getElementById('foot').innerHTML=D[17]();figs();cuts();
+
+if(!window.THREE){document.getElementById('loading').textContent='3D-bibliotheek kon niet laden. De tekening en BOM hieronder werken wel.'}else{
+const stage=document.getElementById('stage');stage.querySelector('#loading').remove();
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));stage.appendChild(R.domElement);
+const S=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,0.05,50);cam.position.set(4.2,2.1,4.4);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(1.2,1.1,0.5);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.52;
+S.add(new THREE.HemisphereLight(0xffffff,0x8899aa,0.8));const sun=new THREE.DirectionalLight(0xffffff,0.7);sun.position.set(3,5,4);S.add(sun);
+const grp=new THREE.Group();S.add(grp);
+const mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+function box(w,h,d,c,nr,pos,rx=0,glass=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,glass?{transparent:true,opacity:.45}:{}));m.position.copy(pos);m.rotation.x=rx;m.userData={nr,glass};grp.add(m);if(nr)meshes.push(m);return m}
+const anchors={};
+const addLbl=(nr,v)=>{anchors[nr]=v;if(!labels[nr]){const el=document.createElement('div');el.className='lbl';el.textContent=nr;el.dataset.nr=nr;el.tabIndex=0;el.setAttribute('role','button');el.onclick=()=>{select(nr,true);openDet(nr)};el.onkeydown=e=>{if(e.key==='Enter'){select(nr,true);openDet(nr)}};stage.appendChild(el);labels[nr]={el}}};
+let rnd=1;const rand=()=>(rnd=(rnd*16807)%2147483647)/2147483647;
+function build(){
+ grp.clear();meshes=[];rnd=7;
+ const g=geo(),u=new THREE.Vector3(0,g.c,g.s),n=new THREE.Vector3(0,-g.s,g.c);
+ const at=(x,s,off)=>new THREE.Vector3(x,FOOT+0.07*g.s,Z0).addScaledVector(u,s).addScaledVector(n,off);
+ box(3.4,2.9,0.02,0xe4e6e9,0,new THREE.Vector3(1.2,1.45,-0.01));
+ box(3.4,0.02,3.2,0xc9ccd1,0,new THREE.Vector3(1.2,-0.01,1.4));
+ // spanten
+ for(let i=0;i<7;i++){const x=Math.min(Math.max(i*0.4,0.019),W-0.019);box(0.038,g.Ls,0.14,0xd9b27c,2,at(x,g.Ls/2,0),ang)}
+ // balkdragers
+ const mm=0x8f959c;
+ for(let i=0;i<7;i++){const x=Math.min(Math.max(i*0.4,0.021),W-0.021);
+  box(0.044,0.003,0.13,mm,17,new THREE.Vector3(x,FOOT-0.0015,0.038+0.065));
+  for(const sx of[-1,1]){box(0.002,0.12,0.13,mm,17,new THREE.Vector3(x+sx*0.022,FOOT+0.06,0.038+0.065));box(0.03,0.12,0.002,mm,17,new THREE.Vector3(x+sx*0.038,FOOT+0.06,0.039))}}
+ // multiplex
+ for(const xc of[0.6,1.8])box(1.198,L,0.018,0xe8cfa0,1,at(xc,g.s0+L/2,0.079),ang);
+ // regels
+ box(W,0.14,0.038,0xc4975e,3,new THREE.Vector3(1.2,g.topY-0.07,g.zTop-0.089));
+ box(W,0.14,0.038,0xc4975e,3,new THREE.Vector3(1.2,g.topY-0.07,0.019));
+ box(W,0.14,0.038,0xc4975e,3,new THREE.Vector3(1.2,FOOT+0.07,0.019));
+ // armen
+ for(const x of[0.2,0.9,1.5,2.2])box(0.038,0.14,g.arm,0xcfa36b,4,new THREE.Vector3(x,g.topY-0.07,0.038+g.arm/2));
+ // valmat
+ box(W,0.2,2.0,0x2b6cb0,7,new THREE.Vector3(1.2,0.1,0.35+1.0),0,true);
+ // inslagmoeren + grepen
+ const cyl=new THREE.CylinderGeometry(0.01,0.01,0.004,10),tm=mat(0x222222);
+ const cols=[0xe6261f,0x0a5cff,0xffb400,0x00a05a,0xff6fb1,0x7a3cff];
+ const pts=[];for(let r=0.15;r<L-0.1;r+=0.2)for(let b=0;b<6;b++)for(const o of[0.13,0.27])pts.push([b*0.4+o,r+g.s0]);
+ pts.forEach(([x,s],i)=>{const p=at(x,s,0.09);const t=new THREE.Mesh(cyl,tm.clone());t.position.copy(p);t.rotation.x=ang+Math.PI/2;t.userData={nr:8};grp.add(t);meshes.push(t);
+  const r=rand();if(r<0.3){const big=r<0.07;const sz=big?0.09:0.045;const h=new THREE.Mesh(new THREE.SphereGeometry(sz,12,8),mat(big?0x1d2b3a:cols[i%cols.length]));h.scale.set(1,big?0.7:0.8,0.45);h.position.copy(at(x,s,0.09+sz*0.3));h.rotation.x=ang;h.userData={nr:big?6:5};grp.add(h);meshes.push(h)}});
+ addLbl(1,at(0.6,1.7,0.2));addLbl(2,at(0.4,1.0,-0.12));addLbl(3,new THREE.Vector3(2.0,g.topY+0.08,0.02));addLbl(4,new THREE.Vector3(2.2,g.topY+0.02,0.04+g.arm/2));
+ addLbl(5,at(1.9,1.2,0.25));addLbl(6,at(0.3,2.2,0.25));addLbl(7,new THREE.Vector3(1.9,0.3,1.8));addLbl(8,at(2.25,0.35,0.15));
+ addLbl(11,at(1.2,0.6,0.12));addLbl(12,new THREE.Vector3(1.2,g.topY+0.05,g.zTop-0.05));addLbl(13,new THREE.Vector3(0.8,g.topY+0.1,g.zTop-0.1));addLbl(17,new THREE.Vector3(1.2,FOOT-0.04,0.2));addLbl(14,new THREE.Vector3(0.4,g.topY-0.07,0.0));
+ select(sel);sel=sel;
+}
+function selKeep(){const s=sel;sel=0;if(s)select(s);else select(0);sel=s||0;if(!s)sel=0}
+build();
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const b=R.domElement.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);const h=ray.intersectObjects(meshes)[0];if(h){select(h.object.userData.nr,true);openDet(h.object.userData.nr)}});
+document.getElementById('ang').addEventListener('input',e=>{ang=e.target.value*Math.PI/180;const s=sel;build();sel=0;if(s)select(s);figs();drawSide();drawFront();document.getElementById('foot').innerHTML=D[17]();cuts()});
+document.getElementById('bAll').onclick=()=>select(0,true);
+document.getElementById('bBack').onclick=()=>{cam.position.set(1.2,2.2,-3.2);ctl.target.set(1.2,1.1,0.4)};
+document.getElementById('bFoot').onclick=()=>{cam.position.set(1.05,0.5,0.75);ctl.target.set(0.8,0.14,0.1);select(17,true);openDet(17)};
+document.getElementById('bSide').onclick=()=>{cam.position.set(5.5,1.3,0.6);ctl.target.set(1.2,1.2,0.6)};
+const v=new THREE.Vector3();
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(S,cam);const w=stage.clientWidth,h=stage.clientHeight;
+ for(const nr in labels){v.copy(anchors[nr]).project(cam);const el=labels[nr].el;el.classList.toggle('hide',v.z>1);el.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px)`}})();
+}
+}
+</script>
+</body>
